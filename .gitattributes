@@ -1,0 +1,14 @@
+* text=auto
+*.dll binary
+*.ico binary
+*.ps1 text eol=crlf
+*.cs text eol=lf
+*.csproj text eol=lf
+*.py text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+native/copper.cpp -text
+THIRD-PARTY-NOTICES.txt -text
