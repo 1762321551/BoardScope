@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoardScope</title><style>/*THEME*/</style>
+<body>
+<header><div class="logo"><svg viewBox="0 0 36 36" width="36"><rect x="0" y="0" height="36" width="36" rx="10" fill="#086E61"/><g fill="none" stroke="#b5f6d3" stroke-width="2.3"><path d="M8 25V15l6-6h7M15 27v-6l6-6h7M23 28v-5l4-4"/><circle cx="21" cy="9" r="2" fill="#b5f6d3"/><circle cx="15" cy="27" r="2" fill="#b5f6d3"/></g></svg>BoardScope</div>
+<nav><button data-nav="copper" data-i="zap">电源分析</button><button data-nav="transient" data-i="wave">瞬态波形</button><button data-nav="parts" data-i="chip">器件网络</button><button data-nav="manuals" data-i="book">芯片手册</button><button data-nav="report" data-i="chart">结果报告</button></nav>
+<div class="row"><button data-action="help" class="plain" data-i="help" title="使用帮助"></button><button data-action="save" data-i="save" title="保存本地快照">保存</button><button class="primary" data-native="browse" data-i="open">打开工程</button><button data-action="more" title="更多打开方式">⌄</button></div></header>
+<div class="bar"><span id="type" class="badge"></span><strong id="projectName"></strong><span id="stats"></span><div class="spacer"></div><button class="plain" data-action="notes" id="checks">导入信息</button><button id="append" data-native="append">＋ 追加资料</button></div>
+<main>
+<section id="copper">
+<div id="left">
+<div class="panel board">
+<div class="tools row"><select id="layer" title="查看图层"></select><div id="maps" class="segment"><button data-map="board">板图</button><button data-map="voltage">压降</button><button data-map="density" title="面内电流密度">电流</button><button data-map="watts">损耗</button></div><select id="stage" hidden><option value="supply">供电</option><option value="ground">回流</option></select><span class="spacer"></span><button id="refs" class="plain">位号</button><button id="netNames" class="plain on" aria-pressed="true">网名</button><button id="netFind" title="按网络名、位号或引脚搜索 (Ctrl+F)">查找网络</button><button data-action="stack" data-i="layers">图层</button></div>
+<div id="surface"><canvas></canvas><div id="probe"></div><div id="tip" hidden></div><div class="zoom"><button data-action="plus">＋</button><button data-action="minus">−</button><button data-action="fit" data-i="fit" title="适应窗口"></button></div><div id="legend"></div><div id="cursor"></div></div>
+<div class="row hint" id="boardHint"></div></div>
+<div class="panel summary"><div class="row"><strong id="summaryTitle">直流工作点</strong><div class="spacer"></div><span id="judgment"></span><button class="link" data-nav="report">查看报告 ↗</button></div>
+<div id="metrics"></div><div class="row" id="compare"></div></div>
+</div>
+<aside class="panel controls"><div class="scroll">
+<div class="row"><h2>电源回路</h2><div class="spacer"></div><button class="link" data-action="auto">按网络选点</button></div>
+<div class="row sub">供电 <span>电源 → 负载</span></div>
+<div id="supply"></div>
+<label class="row sub"><input type="checkbox" id="loop">回流 <span>负载地 → 电源地</span></label>
+<div id="ground"></div>
+<hr><h3>输入与负载</h3>
+<div class="two"><label>电源电压<div class="field"><input id="voltage" type="number" step="any">V</div></label><label>负载模型<select id="mode"><option value="current">恒流</option><option value="resistor">恒阻</option><option value="power">恒功率</option><option value="device">芯片负载</option></select></label>
+<label><span id="loadTitle"></span><div class="field"><input id="load" type="number" step="any"><span id="unit"></span></div></label><label title="导线、接头或其他未建模的串联电阻之和">附加串阻<div class="field"><input id="extra" type="number" step="any">mΩ</div></label></div>
+<hr><button class="setting" data-action="branches" id="branches"><span data-i="chip">多负载</span><small id="branchBrief">添加同网负载</small> ›</button><button class="setting" data-action="device"><span data-i="chip">芯片负载</span><small id="deviceBrief">开关 / LDO / DC-DC</small> ›</button><button class="setting" data-action="stack"><span data-i="layers">叠层与网格</span><small id="stackBrief"></small> ›</button>
+<button class="setting" data-action="limits"><span data-i="book">工作电压</span><small id="rangeBrief"></small> ›</button>
+<div id="reminder"></div></div>
+<div class="run"><button id="solve" class="primary" data-i="play">运行直流分析</button></div></aside>
+</section>
+<section id="transient" hidden>
+<div class="panel scroll" id="wavepanel"><div class="row"><h2>上电与负载阶跃</h2><span class="badge">ngspice</span><div class="spacer"></div><button data-action="waveExport" id="waveExport" disabled>导出波形与网表</button></div><p id="origin"></p><div id="plots"></div><div id="waveResult"></div></div>
+<aside class="panel controls"><div class="scroll"><div class="row"><h2>瞬态模型</h2><div class="spacer"></div><button data-action="useDC" class="link">带入直流结果</button></div><p>电源 → 路径 R、L → 输入电容与负载。上电期间电流从 0 线性增加到初值。</p>
+<div id="inputs" class="two"></div><details open><summary>同网去耦电容</summary><div id="caps"></div></details>
+<details><summary>接入 SPICE 子电路</summary><p>可选。粘贴单个独立 .SUBCKT，按端口顺序填 vin、0 或 out。含 out 时外部负载接输出，否则接 vin。</p><textarea class="wide" rows="6" id="sub" spellcheck="false" placeholder=".SUBCKT ..."></textarea><input id="ports" placeholder="vin 0 out"><div class="row"><button data-action="subExample" class="link">填入示例</button><button data-action="subClear" class="link">清除</button></div><p>仅接受基础元件，不支持外部文件、控制块、加密模型及嵌套子电路。请核对端口和模型适用范围。</p></details></div><div class="run"><button id="simulate" class="primary wide" data-i="play">运行瞬态分析</button></div></aside></section>
+<section id="parts" hidden><div class="panel table"><div id="filters" class="row"><input type="search" placeholder="搜索位号、型号、封装或网络" id="query"><select id="kind"></select><select id="net"></select><div class="spacer"></div><button data-action="network" class="primary">电阻网络</button><button data-export="bom">导出器件</button><button data-export="net">导出网络</button></div><div class="scroll"><table><thead><tr><th>位号<th>类别<th>型号 / 标称值<th>封装<th>引脚<th>所在层</thead><tbody id="list"></tbody></table></div><div id="count"></div></div><aside class="panel scroll" id="detail"></aside></section>
+<section id="manuals" hidden><div class="panel library"><button data-native="manual" class="primary" data-i="plus">添加 PDF 手册</button><select id="documents"></select><div id="match"></div><form id="search" class="row"><input id="keyword" type="search" placeholder="查找关键词，留空自动推荐"><button>查找</button></form><div id="hits" class="scroll"></div></div>
+<div class="panel pdf"><div class="row"><button data-action="prev">‹</button><input id="number" type="number" min="1" value="1"><span id="pages"></span><button data-action="next">›</button><div class="spacer"></div><button data-action="text">原文</button><button data-action="enlarge">放大</button><button data-action="selectPage" class="link">＋ 选此页</button></div><div class="scroll" id="viewer"></div></div>
+<aside class="panel scroll"><h2>工作条件核对</h2><p>对照手册的推荐工作条件，确认连续供电电压范围。绝对最大额定值不可用作工作范围。</p><div id="savedLimits"></div><button class="wide" data-action="limits">手动填写工作范围</button><hr>
+<h3>AI 选页提取</h3><p>本机查阅免费且无需联网。发送前会再次列出目标服务和选页内容。</p>
+<label>目标位号与型号<input id="component" list="chips" placeholder="例如 U1 BSW5000"></label><datalist id="chips"></datalist><label>供电脚<input id="pin" placeholder="例如 1 VIN"></label><label>PDF 物理页码，最多 6 页<input id="picks" placeholder="例如 16, 17"></label>
+<label class="row"><input type="checkbox" id="images">附所选页图像，适合复杂表格</label>
+<label>接口<select id="provider"><option value="openai">OpenAI Responses</option><option value="chat">兼容 Chat Completions</option></select></label>
+<label hidden id="endpoint">完整 HTTPS 地址<input id="url" placeholder="https://…/v1/chat/completions"></label>
+<div class="two"><label>模型<input id="model" placeholder="输入模型名"></label><label>API Key<input id="key" type="password" autocomplete="off" placeholder="仅本次使用"></label></div>
+<button data-action="ask" class="wide primary">核对并发送选页</button><div id="evidence"></div></aside></section>
+<section id="report" hidden class="scroll"></section>
+</main>
+<dialog><div class="row"><h2 id="dialogTitle"></h2><div class="spacer"></div><button class="plain" data-action="close">✕</button></div><div id="inside" class="scroll"></div></dialog>
+<div id="toast" hidden></div><div id="busy" hidden><div class="panel row"><i></i><span></span><button data-native="cancel">取消</button></div></div>
+<script>/*LOGIC*/</script></body></html>
+
