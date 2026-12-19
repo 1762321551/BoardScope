@@ -6,6 +6,11 @@
 
 用网名、位号或引脚定位走线，在板图上查看同一网络分布在哪些层，再按设定的负载估算供电和回流路径的压降、损耗。
 
+## 商业使用与二次开发
+
+- **商业使用**　如需将 BoardScope 用于商业用途，请先通过 [1762321551@qq.com](mailto:1762321551@qq.com) 联系作者。
+- **二次开发**　如进行二次开发，请在项目说明中 @ 原作者 [@1762321551](https://github.com/1762321551)，并注明 [BoardScope 项目来源](https://github.com/1762321551/BoardScope)。
+
 ## 第一次使用
 
 1. 在 Windows x64 上安装 [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0)，完整解压 Windows 版，运行 `BoardScope.exe`。程序未做数字签名。
